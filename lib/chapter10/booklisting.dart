@@ -1,72 +1,71 @@
 import 'package:flutter/material.dart';
 
-/// Chapter10: Flutter Themes
-///
-//StatelessWidget to render booklisting
+class BookListing extends StatelessWidget {
+  const BookListing({super.key});
 
-List bookData() {
-  return [
-    {
-      'title': 'Book Title',
-      'authors': ['Author1', 'Author2'],
-      'image': 'assets/book_cover.png'
-    },
-    {
-      'title': 'Book Title 2',
-      'authors': ['Author1'],
-      'image': 'assets/book_cover.png'
-    }
-  ];
-}
-
-class BooksListing extends StatelessWidget {
-  final booksListing = bookData();
+  Widget _buildBookCard({
+    required String title,
+    required String authors,
+  }) {
+    return Card( // ⬅️ TANPA property manual
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text("Author(s): $authors"),
+        trailing: CircleAvatar(
+          radius: 42,
+          backgroundColor: Colors.grey.shade300,
+          child: Image.asset(
+            "assets/images/book_icon.png",
+            width: 56,
+            height: 56,
+            fit: BoxFit.contain,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: booksListing == null ? 0 : booksListing.length,
-      itemBuilder: (context, index) {
-        return Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
-          ),
-          elevation: 5,
-          margin: EdgeInsets.all(10),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        '${booksListing[index]['title']}',
-                        style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                      booksListing[index]['authors'] != null
-                          ? Text(
-                              'Author(s): ${booksListing[index]['authors'].join(", ")}',
-                              style: TextStyle(fontSize: 14),
-                            )
-                          : Text(""),
-                    ],
-                  ),
-                ),
-                booksListing[index]['image'] != null
-                    ? Image.asset(
-                        booksListing[index]['image'],
-                        fit: BoxFit.fill,
-                      )
-                    : Container(),
-              ],
-            ),
-          ),
-        );
-      },
+    return ListView(
+      children: const [
+        _BookItem(
+          title: "Book Title",
+          authors: "Author1, Author2",
+        ),
+        _BookItem(
+          title: "Book Title 2",
+          authors: "Author1",
+        ),
+      ],
+    );
+  }
+}
+
+class _BookItem extends StatelessWidget {
+  final String title;
+  final String authors;
+
+  const _BookItem({
+    required this.title,
+    required this.authors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return BookListing()._buildBookCard(
+      title: title,
+      authors: authors,
     );
   }
 }

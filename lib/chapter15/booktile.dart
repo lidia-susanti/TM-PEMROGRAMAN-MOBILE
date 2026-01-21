@@ -1,49 +1,42 @@
 import 'package:flutter/material.dart';
-
 import 'book.dart';
 
 class BookTile extends StatelessWidget {
-  final BookModel bookModelObj;
+  final Book book;
+  final VoidCallback onTap;
 
-  const BookTile({Key key, this.bookModelObj}) : super(key: key);
+  const BookTile({
+    super.key,
+    required this.book,
+    required this.onTap,
+  });
+
   @override
   Widget build(BuildContext context) {
+    final authors = book.authors.join(", ");
+
     return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.0),
-      ),
-      elevation: 5,
-      margin: EdgeInsets.all(10),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    '${bookModelObj.volumeInfo.title}',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  bookModelObj.volumeInfo.authors != null
-                      ? Text(
-                          'Author(s): ${bookModelObj.volumeInfo.authors.join(", ")}',
-                          style: TextStyle(fontSize: 14),
-                        )
-                      : Text(""),
-                ],
-              ),
-            ),
-            bookModelObj.volumeInfo.imageLinks.thumbnail != null
-                ? Image.network(
-                    bookModelObj.volumeInfo.imageLinks.thumbnail,
-                    fit: BoxFit.fill,
-                  )
-                : Container(),
-          ],
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        title: Text(
+          book.title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
+        subtitle: Text("Author(s): $authors"),
+        trailing: CircleAvatar(
+          radius: 28,
+          backgroundColor: Colors.teal.withOpacity(0.2),
+          child: Image.asset(
+            "assets/images/book_icon.png",
+            width: 36,
+            height: 36,
+            fit: BoxFit.contain,
+          ),
+        ),
+        onTap: onTap,
       ),
     );
   }

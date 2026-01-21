@@ -1,45 +1,58 @@
 import 'package:flutter/material.dart';
+import 'books_state.dart';
 
 class BookTile extends StatelessWidget {
-  final book;
+  final Book book;
+  const BookTile({super.key, required this.book});
 
-  const BookTile({Key key, this.book}) : super(key: key);
   @override
   Widget build(BuildContext context) {
+    final authors = book.authors.join(", ");
+
     return Card(
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.0),
+        borderRadius: BorderRadius.circular(16),
       ),
-      elevation: 5,
-      margin: EdgeInsets.all(10),
       child: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(
+            // TEXT
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
+                children: [
                   Text(
-                    '${book['volumeInfo']['title']}',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    book.title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  book['volumeInfo']['authors'] != null
-                      ? Text(
-                          'Author(s): ${book['volumeInfo']['authors'].join(", ")}',
-                          style: TextStyle(fontSize: 14),
-                        )
-                      : Text(""),
+                  const SizedBox(height: 6),
+                  Text(
+                    "Author(s): $authors",
+                    style: const TextStyle(fontSize: 14),
+                  ),
                 ],
               ),
             ),
-            book['volumeInfo']['imageLinks']['thumbnail'] != null
-                ? Image.network(
-                    book['volumeInfo']['imageLinks']['thumbnail'],
-                    fit: BoxFit.fill,
-                  )
-                : Container(),
+
+            // ICON kanan
+            CircleAvatar(
+              radius: 36,
+              backgroundColor: Colors.teal,
+              child: ClipOval(
+                child: Image.asset(
+                  "assets/images/book_icon.png",
+                  width: 60,
+                  height: 60,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
           ],
         ),
       ),

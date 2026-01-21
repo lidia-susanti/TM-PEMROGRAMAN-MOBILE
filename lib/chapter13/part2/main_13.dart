@@ -1,80 +1,81 @@
-//importing the Dart package
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../config.dart';
+import '../../chapter10/themes.dart'; // optional
 import 'bookmodel.dart';
 import 'booktile.dart';
+import 'books_bloc.dart';
+import 'books_event.dart';
+import 'books_state.dart';
 
-/// Chapter13: Data Modeling
-///
-//Uncomment the line below to run from this file
-void main() => runApp(BooksApp());
+void main() {
+  runApp(
+    BlocProvider(
+      create: (_) => BooksBloc()..add(const LoadBooks()),
+      child: const BooksApp13Part2(),
+    ),
+  );
+}
 
-//Showing book listing in ListView
-class BooksApp extends StatelessWidget {
+class BooksApp13Part2 extends StatelessWidget {
+  const BooksApp13Part2({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: BooksListing(),
+      theme: AppTheme.lightTheme, // kalau mau. kalau error, ganti ThemeData()
+      home: const BooksHome(),
     );
   }
 }
 
-//Making HTTP request
-//Function to make REST API call
-Future<List<BookModel>> makeHttpCall() async {
-  //API Key: To be replaced with your key
-  final apiKey = "$YOUR_API_KEY";
-  final apiEndpoint =
-      "https://www.googleapis.com/books/v1/volumes?key=$apiKey&q=python+coding";
-  final http.Response response = await http
-      .get(Uri.parse(apiEndpoint), headers: {'Accept': 'application/json'});
+class BooksHome extends StatelessWidget {
+  const BooksHome({super.key});
 
-  //Parsing API's HttpResponse to JSON format
-  //Converting string response body to JSON representation
-  final jsonObject = json.decode(response.body);
-
-  var list = jsonObject['items'] as List;
-  //return the list of Book objects
-  return list.map((e) => BookModel.fromJson(e)).toList();
-}
-
-class BooksListing extends StatefulWidget {
-  @override
-  _BooksListingState createState() => _BooksListingState();
-}
-
-class _BooksListingState extends State<BooksListing> {
-  List<BookModel> booksListing;
-  fetchBooks() async {
-    var response = await makeHttpCall();
-
-    setState(() {
-      booksListing = response;
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    fetchBooks();
+  Book _newBook(int n) {
+    return Book(title: "New Book $n", authors: const ["New Author"]);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Books Listing"),
+        title: const Text("Books Listing"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () {
+              // tambah buku baru
+              final state = context.read<BooksBloc>().state;
+              final count = (state is BooksLoaded) ? state.books.length : 0;
+              context.read<BooksBloc>().add(AddBook(_newBook(count + 1)));
+            },
+          )
+        ],
       ),
-      body: ListView.builder(
-        itemCount: booksListing == null ? 0 : booksListing.length,
-        itemBuilder: (context, index) {
-          //Passing bookModelObj to BookTile widget
-          return BookTile(bookModelObj: booksListing[index]);
+      body: BlocBuilder<BooksBloc, BooksState>(
+        builder: (context, state) {
+          if (state is BooksInitial) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state is BooksLoaded) {
+            return ListView.builder(
+              itemCount: state.books.length,
+              itemBuilder: (context, index) {
+                final book = state.books[index];
+                return BookTile(
+                  book: book,
+                  onDelete: () {
+                    context.read<BooksBloc>().add(DeleteBook(book));
+                  },
+                );
+              },
+            );
+          }
+
+          return const SizedBox.shrink();
         },
       ),
     );

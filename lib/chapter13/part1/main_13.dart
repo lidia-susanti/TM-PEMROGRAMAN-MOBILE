@@ -1,78 +1,67 @@
-//importing the Dart package
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../config.dart';
+import 'books_bloc.dart';
+import 'books_event.dart';
+import 'books_state.dart';
 import 'booktile.dart';
 
-/// Chapter13: Data Modeling
-///
-//Uncomment the line below to run from this file
-void main() => runApp(BooksApp());
+void main() {
+  runApp(
+    BlocProvider(
+      create: (_) => BooksBloc()..add(const LoadBooks()),
+      child: const BooksApp13(),
+    ),
+  );
+}
 
-//Showing book listing in ListView
-class BooksApp extends StatelessWidget {
+class BooksApp13 extends StatelessWidget {
+  const BooksApp13({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: BooksListing(),
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF7F0FF),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.deepPurple,
+          foregroundColor: Colors.white,
+        ),
+      ),
+      home: const BooksHome13(),
     );
   }
 }
 
-//Making HTTP request
-//Function to make REST API call
-Future<dynamic> makeHttpCall() async {
-  //API Key: To be replaced with your key
-  final apiKey = "$YOUR_API_KEY";
-  final apiEndpoint =
-      "https://www.googleapis.com/books/v1/volumes?key=$apiKey&q=python+coding";
-  final http.Response response = await http
-      .get(Uri.parse(apiEndpoint), headers: {'Accept': 'application/json'});
-
-  //Parsing API's HttpResponse to JSON format
-  //Converting string response body to JSON representation
-  final jsonObject = json.decode(response.body);
-
-  //Prints JSON formatted response on console
-  print(jsonObject);
-  return jsonObject;
-}
-
-class BooksListing extends StatefulWidget {
-  @override
-  _BooksListingState createState() => _BooksListingState();
-}
-
-class _BooksListingState extends State<BooksListing> {
-  var booksListing;
-  fetchBooks() async {
-    var response = await makeHttpCall();
-
-    setState(() {
-      booksListing = response["items"];
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    fetchBooks();
-  }
+class BooksHome13 extends StatelessWidget {
+  const BooksHome13({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Books Listing"),
-      ),
-      body: ListView.builder(
-        itemCount: booksListing == null ? 0 : booksListing.length,
-        itemBuilder: (context, index) {
-          return BookTile(book: booksListing[index]);
+      appBar: AppBar(title: const Text("Books Listing")),
+      body: BlocBuilder<BooksBloc, BooksState>(
+        builder: (context, state) {
+          if (state is BooksLoading || state is BooksInitial) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state is BooksLoaded) {
+            return ListView.builder(
+              padding: const EdgeInsets.only(top: 8),
+              itemCount: state.books.length,
+              itemBuilder: (context, index) {
+                return BookTile(book: state.books[index]);
+              },
+            );
+          }
+
+          if (state is BooksError) {
+            return Center(child: Text(state.message));
+          }
+
+          return const SizedBox.shrink();
         },
       ),
     );

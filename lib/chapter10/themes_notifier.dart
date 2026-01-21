@@ -1,37 +1,29 @@
 import 'package:flutter/material.dart';
+import 'themes.dart';
 
-//Switching themes using Provider
-enum MyThemes { light, dark }
+enum AppThemes { light, dark, turquoise }
 
-class ThemesNotifier with ChangeNotifier {
-  //List all themes. Here we have two themes: light and dark
-  static final List<ThemeData> themeData = [
-    ThemeData(
-        brightness: Brightness.light,
-        primaryColor: Colors.blue,
-        accentColor: Colors.lightBlueAccent),
-    ThemeData(
-        brightness: Brightness.dark,
-        primaryColor: Colors.orange,
-        accentColor: Colors.yellowAccent)
-  ];
+class ThemesNotifier extends ChangeNotifier {
+  AppThemes _current = AppThemes.light;
 
-  MyThemes _currentTheme = MyThemes.light;
-  ThemeData _currentThemeData = themeData[0];
+  AppThemes get current => _current;
 
-  void switchTheme() => currentTheme == MyThemes.light
-      ? currentTheme = MyThemes.dark
-      : currentTheme = MyThemes.light;
-
-  set currentTheme(MyThemes theme) {
-    if (theme != null) {
-      _currentTheme = theme;
-      _currentThemeData =
-          currentTheme == MyThemes.light ? themeData[0] : themeData[1];
-      notifyListeners();
+  ThemeData get currentTheme {
+    switch (_current) {
+      case AppThemes.dark:
+        return AppTheme.darkTheme;
+      case AppThemes.turquoise:
+        return AppTheme.lightTheme.copyWith(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        );
+      case AppThemes.light:
+      default:
+        return AppTheme.lightTheme;
     }
   }
 
-  get currentTheme => _currentTheme;
-  get currentThemeData => _currentThemeData;
+  void changeTheme(AppThemes theme) {
+    _current = theme;
+    notifyListeners();
+  }
 }

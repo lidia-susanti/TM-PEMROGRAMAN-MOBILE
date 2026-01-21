@@ -1,47 +1,55 @@
 import 'package:flutter/material.dart';
-
+import '../../chapter10/themes.dart'; // kalau kamu sudah punya AppTheme
 import 'bookmodel.dart';
 
 class BookTile extends StatelessWidget {
-  final BookModel bookModelObj;
+  final Book book;
+  final VoidCallback? onDelete;
 
-  const BookTile({Key key, this.bookModelObj}) : super(key: key);
+  const BookTile({
+    super.key,
+    required this.book,
+    this.onDelete,
+  });
+
   @override
   Widget build(BuildContext context) {
+    final authors = book.authors.join(", ");
+
     return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.0),
-      ),
-      elevation: 5,
-      margin: EdgeInsets.all(10),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        title: Text(
+          book.title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text("Author(s): $authors"),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    '${bookModelObj.volumeInfo.title}',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  bookModelObj.volumeInfo.authors != null
-                      ? Text(
-                          'Author(s): ${bookModelObj.volumeInfo.authors.join(", ")}',
-                          style: TextStyle(fontSize: 14),
-                        )
-                      : Text(""),
-                ],
+            // ICON BULAT
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: Colors.teal,
+              child: ClipOval(
+                child: Image.asset(
+                  "assets/images/book_icon.png",
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
-            bookModelObj.volumeInfo.imageLinks.thumbnail != null
-                ? Image.network(
-                    bookModelObj.volumeInfo.imageLinks.thumbnail,
-                    fit: BoxFit.fill,
-                  )
-                : Container(),
+            const SizedBox(width: 10),
+
+            // DELETE
+            IconButton(
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
+            ),
           ],
         ),
       ),

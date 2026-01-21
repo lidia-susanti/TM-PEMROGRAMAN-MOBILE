@@ -1,32 +1,45 @@
 import 'package:flutter/material.dart';
 
-/// Chapter11: Persisting Data
-///
 enum AppThemes { light, dark }
-//Themes definitions
-ThemeData get defaultTheme => ThemeData(
-      // Define the default brightness and colors for the overall app.
-      brightness: Brightness.light,
-      primaryColor: Colors.blue,
-      accentColor: Colors.lightBlueAccent,
-      appBarTheme: AppBarTheme(
-        color: Colors.blue,
-        iconTheme: IconThemeData(
-          color: Colors.white,
-        ),
+
+class AppTheme {
+  static ThemeData lightTheme = ThemeData(
+    brightness: Brightness.light,
+    useMaterial3: true,
+    colorSchemeSeed: Colors.deepPurple,
+    scaffoldBackgroundColor: const Color(0xFFF7F0FF),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.deepPurple,
+      foregroundColor: Colors.white,
+      elevation: 0,
+    ),
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 3,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
       ),
-    );
+    ),
+  );
 
-ThemeData get pinkTheme => ThemeData(
-      // Define the default brightness and colors for the overall app.
-      brightness: Brightness.light,
-      primaryColor: Colors.pink,
-      accentColor: Colors.pinkAccent,
-    );
-
-ThemeData get darkTheme => ThemeData(
-      // Define the default brightness and colors for the overall app.
-      brightness: Brightness.dark,
-      primaryColor: Colors.orange,
-      accentColor: Colors.yellowAccent,
-    );
+  static ThemeData darkTheme = ThemeData(
+    brightness: Brightness.dark,
+    useMaterial3: true,
+    colorSchemeSeed: Colors.deepPurple,
+    scaffoldBackgroundColor: const Color(0xFF1A1A1A),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      elevation: 0,
+    ),
+    cardTheme: CardThemeData(
+      color: const Color(0xFF2B2B2B),
+      elevation: 3,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+    ),
+  );
+}

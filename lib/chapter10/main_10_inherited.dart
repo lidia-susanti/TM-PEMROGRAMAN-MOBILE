@@ -1,111 +1,76 @@
-///Switching Themes using InheritedWidget
 import 'package:flutter/material.dart';
-
 import 'booklisting.dart';
+import 'themes.dart';
 
-//void main() => runApp(BooksApp());
+class ThemeSwitcher extends InheritedWidget {
+  final ThemeData themeData;
+  final VoidCallback switchTheme;
 
-class BooksApp extends StatelessWidget {
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return RootWidget(
-      child: BooksAppScreen(
-        child: BooksListing(),
-      ),
-    );
-  }
-}
+  const ThemeSwitcher({
+    super.key,
+    required this.themeData,
+    required this.switchTheme,
+    required Widget child,
+  }) : super(child: child);
 
-class RootWidget extends StatefulWidget {
-  final Widget child;
-
-  const RootWidget({Key key, @required this.child}) : super(key: key);
-
-  static RootWidgetState of(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<MyInheritedWidget>().data;
+  static ThemeSwitcher of(BuildContext context) {
+    final ThemeSwitcher? result =
+        context.dependOnInheritedWidgetOfExactType<ThemeSwitcher>();
+    assert(result != null, 'No ThemeSwitcher found in context');
+    return result!;
   }
 
   @override
-  State<StatefulWidget> createState() => RootWidgetState();
+  bool updateShouldNotify(ThemeSwitcher oldWidget) {
+    return themeData != oldWidget.themeData;
+  }
 }
 
-class RootWidgetState extends State<RootWidget> {
-  MyThemes _currentTheme = MyThemes.light;
-  MyThemes get currentTheme => _currentTheme;
+class BooksInheritedApp extends StatefulWidget {
+  const BooksInheritedApp({super.key});
+
+  @override
+  State<BooksInheritedApp> createState() => _BooksInheritedAppState();
+}
+
+class _BooksInheritedAppState extends State<BooksInheritedApp> {
+  bool isDark = false;
 
   void switchTheme() {
     setState(() {
-      _currentTheme =
-          _currentTheme == MyThemes.light ? MyThemes.dark : MyThemes.light;
+      isDark = !isDark;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return MyInheritedWidget(
-      child: widget.child,
-      data: this,
-    );
-  }
-}
+    return ThemeSwitcher(
+      themeData: isDark ? AppTheme.darkTheme : AppTheme.lightTheme,
+      switchTheme: switchTheme,
+      child: Builder(
+        builder: (context) {
+          final themeSwitcher = ThemeSwitcher.of(context);
 
-class MyInheritedWidget extends InheritedWidget {
-  final RootWidgetState data;
-
-  MyInheritedWidget({
-    Key key,
-    @required Widget child,
-    @required this.data,
-  }) : super(key: key, child: child);
-
-  @override
-  bool updateShouldNotify(InheritedWidget oldWidget) {
-    return true;
-  }
-}
-
-class BooksAppScreen extends StatelessWidget {
-  final Widget child;
-
-  BooksAppScreen({
-    Key key,
-    @required this.child,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: RootWidget.of(context).currentTheme == MyThemes.light
-          ? themeData[0]
-          : themeData[1],
-      home: Scaffold(
-        appBar: AppBar(
-          leading: Icon(Icons.home),
-          title: Text("Books Listing"),
-          actions: [
-            IconButton(
-              icon: Icon(Icons.all_inclusive),
-              onPressed: () => RootWidget.of(context).switchTheme(),
-            )
-          ],
-        ),
-        body: child,
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: themeSwitcher.themeData,
+            home: Scaffold(
+              appBar: AppBar(
+                title: const Text("Books Listing"),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.all_inclusive), // ∞ seperti buku
+                    onPressed: themeSwitcher.switchTheme,
+                  ),
+                ],
+              ),
+              body: const BookListing(),
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-enum MyThemes { light, dark }
-
-final List<ThemeData> themeData = [
-  ThemeData(
-      brightness: Brightness.light,
-      primaryColor: Colors.blue,
-      accentColor: Colors.lightBlueAccent),
-  ThemeData(
-      brightness: Brightness.dark,
-      primaryColor: Colors.orange,
-      accentColor: Colors.yellowAccent)
-];
+void main() => runApp(const BooksInheritedApp());
